@@ -129,7 +129,9 @@ const portable=()=>{const {gemini,sync,theme,pref,...rest}=S;return rest;};
 
 function load(){try{return {...structuredClone(DEF),...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){return structuredClone(DEF);}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){msg='This browser blocked saving. Download a backup file from Settings.';}}
-function save(){S.updated=new Date().toISOString();persist();}
+let syncTimer=null;
+function scheduleSync(){if(!S.sync.cfg)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>pushCloud(true),1500);}
+function save(){S.updated=new Date().toISOString();persist();scheduleSync();}
 function flash(t){msg=t;render();}
 function commit(t){if(t)msg=t;save();render();}
 function applyTheme(){const dark=S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';}
@@ -186,30 +188,30 @@ function payDebt(d,amt,acc,mark){
 
 const cloudUrl=c=>`https://firestore.googleapis.com/v1/projects/${c.projectId}/databases/(default)/documents/finance_sync/main?key=${encodeURIComponent(c.apiKey)}`;
 const parseCfg=t=>{const o={};['apiKey','projectId','authDomain','appId'].forEach(k=>{const m=t.match(new RegExp(k+'["\']?\\s*:\\s*["\']([^"\']+)["\']'));if(m)o[k]=m[1];});return o.apiKey&&o.projectId?o:null;};
-async function pushCloud(){
-  const c=S.sync.cfg;if(!c)return flash('Paste your Firebase config first.');
+async function pushCloud(silent){
+  const c=S.sync.cfg;if(!c)return silent?null:flash('Paste your Firebase config first.');
   syncBusy=true;syncErr='';render();
   try{
     const now=new Date().toISOString();
     const r=await fetch(cloudUrl(c),{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify({...portable(),updated:now})}}})});
     if(!r.ok)throw new Error('Cloud push failed ('+r.status+'). Check Firestore rules and the config.');
     S.updated=now;S.sync={cfg:c,at:now};persist();syncBusy=false;
-    flash('Pushed to cloud. All changes are saved in the cloud.');
-  }catch(e){syncBusy=false;syncErr=e.message||'Push failed. Check your internet connection.';flash(syncErr);}
+    silent?render():flash('Pushed to cloud. All changes are saved in the cloud.');
+  }catch(e){syncBusy=false;syncErr=e.message||'Push failed. Check your internet connection.';silent?render():flash(syncErr);}
 }
-async function pullCloud(){
-  const c=S.sync.cfg;if(!c)return flash('Paste your Firebase config first.');
+async function pullCloud(silent){
+  const c=S.sync.cfg;if(!c)return silent?null:flash('Paste your Firebase config first.');
   syncBusy=true;syncErr='';render();
   try{
     const r=await fetch(cloudUrl(c));if(!r.ok)throw new Error('Cloud pull failed ('+r.status+').');
     const raw=(await r.json())?.fields?.data?.stringValue;
     if(!raw)throw new Error('No cloud data yet. Push from your main device first.');
     const remote=JSON.parse(raw);syncBusy=false;
-    if((remote.updated||'')===(S.updated||'')){S.sync={cfg:c,at:S.updated};persist();return flash('Already up to date with cloud.');}
-    if((S.updated||'')>(remote.updated||'')){S.sync={cfg:c,at:S.sync.at};persist();return flash('This device has newer changes. Tap Push to upload them.');}
+    if((remote.updated||'')===(S.updated||'')){S.sync={cfg:c,at:S.updated};persist();return silent?render():flash('Already up to date with cloud.');}
+    if((S.updated||'')>(remote.updated||'')){S.sync={cfg:c,at:S.sync.at};persist();scheduleSync();return silent?render():flash('This device has newer changes. Pushing them to cloud.');}
     S={...structuredClone(DEF),...remote,gemini:S.gemini,theme:S.theme,pref:S.pref,sync:{cfg:c,at:remote.updated}};
-    persist();flash('Pulled newer data from cloud.');
-  }catch(e){syncBusy=false;syncErr=e.message||'Pull failed. Check your internet connection.';flash(syncErr);}
+    persist();silent?render():flash('Pulled newer data from cloud.');
+  }catch(e){syncBusy=false;syncErr=e.message||'Pull failed. Check your internet connection.';silent?render():flash(syncErr);}
 }
 
 async function callGemini(prompt,model){
@@ -312,7 +314,7 @@ const handlers={
   delgoal(id){tapDel('goal:'+id,()=>S.goals=S.goals.filter(g=>g.id!==id));},
   savegem(){const k=document.getElementById('gk').value.trim();S.gemini={key:k||S.gemini.key,model:document.getElementById('gm').value.trim()||'gemini-2.5-flash'};commit('Gemini settings saved.');},
   savecfg(){const c=parseCfg(document.getElementById('cfg').value);if(!c)return flash('Could not find apiKey and projectId. Paste the full Firebase config.');S.sync={cfg:c,at:S.sync.at};commit('Cloud config saved. Use Push or Pull.');},
-  push:pushCloud,pull:pullCloud,
+  push:()=>pushCloud(false),pull:()=>pullCloud(false),
   export:exportBackup,
   gemini:askGemini,
   install(){if(!installEvt)return;installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render();});},
@@ -491,6 +493,8 @@ function render(){
 
 autoPost();
 render();
+addEventListener('online',()=>{if(S.sync.cfg&&syncInfo().k!=='ok')scheduleSync();});
+if(S.sync.cfg)pullCloud(true);
 if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
 </script>
 </body>
