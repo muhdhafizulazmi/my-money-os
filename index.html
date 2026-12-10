@@ -1,0 +1,532 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Money OS">
+<meta name="application-name" content="My Money OS">
+<meta name="theme-color" content="#17211c">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
+<title>My Money OS</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='16' fill='%2317211c'/%3E%3Crect x='12' y='38' width='9' height='14' rx='2.5' fill='%234ccd8a'/%3E%3Crect x='27.5' y='28' width='9' height='24' rx='2.5' fill='%236aa8ff'/%3E%3Crect x='43' y='18' width='9' height='34' rx='2.5' fill='%234ccd8a'/%3E%3Ccircle cx='47.5' cy='13' r='6.5' fill='%23f5c451'/%3E%3C/svg%3E">
+<style>
+:root{--bg:#f6f7f4;--card:#fff;--ink:#17211c;--muted:#66706a;--line:#e2e6e0;--soft:#eceee9;--in:#137a4a;--out:#c0342c;--blue:#1d5fc0;--accent:#17211c;--accent-ink:#fff;color-scheme:light}
+:root[data-theme=dark]{--bg:#0f1512;--card:#18211d;--ink:#e8efe9;--muted:#8f9d95;--line:#27332c;--soft:#202c26;--in:#4ccd8a;--out:#ff7b72;--blue:#6aa8ff;--accent:#e8efe9;--accent-ink:#0f1512;color-scheme:dark}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font-family:'Segoe UI',system-ui,-apple-system,sans-serif;-webkit-text-size-adjust:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+input,select,textarea{width:100%;min-height:46px;border:1px solid var(--line);border-radius:12px;padding:10px 12px;background:var(--card);color:var(--ink);font-size:16px;outline:none}
+input:focus,select:focus,textarea:focus{border-color:var(--in)}
+textarea{min-height:76px;font-family:ui-monospace,Consolas,monospace;font-size:12px}
+input[type=checkbox]{width:auto;min-height:auto;accent-color:var(--in)}
+.app{max-width:620px;margin:0 auto;padding:18px 16px 110px;display:grid;gap:14px}
+h1{margin:2px 0 0;font-size:28px;letter-spacing:-.01em}
+.brand{display:flex;align-items:center;gap:12px}
+.brand svg{width:44px;height:44px;flex-shrink:0}
+.brand b{display:block;font-size:17px;letter-spacing:-.01em}
+.brand b span{color:var(--in)}
+.pill{display:inline-flex;align-items:center;gap:6px;font-size:12px;font-weight:600;padding:5px 10px;border-radius:999px;border:1px solid var(--line);background:var(--card);margin-top:8px;width:fit-content}
+.pill.ok,.status.ok b{color:var(--in)}
+.pill.warn,.status.warn b{color:#b7791f}
+:root[data-theme=dark] .pill.warn,:root[data-theme=dark] .status.warn b{color:#e7b35c}
+.pill.err,.status.err b{color:var(--out)}
+.pill.busy,.status.busy b{color:var(--blue)}
+.pill.off,.status.off b{color:var(--muted)}
+.status{border-radius:14px;padding:12px 14px;background:var(--soft)}
+.status b{font-size:15px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px}
+.hero{background:linear-gradient(135deg,var(--card),var(--soft))}
+.label{font-size:12px;font-weight:600;letter-spacing:.03em;text-transform:uppercase;color:var(--muted);margin:0}
+.big{font-family:ui-monospace,Consolas,monospace;font-size:clamp(28px,8vw,40px);font-weight:600;margin:6px 0;font-variant-numeric:tabular-nums;overflow-wrap:anywhere}
+.big.sm{font-size:20px;margin:4px 0}
+.muted{color:var(--muted);font-size:13px;margin:4px 0;line-height:1.45}
+.in{color:var(--in)!important}.out{color:var(--out)!important}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:14px 12px;margin-top:12px}
+.acc-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:10px}
+.acc{border:1px solid var(--line);border-radius:14px;padding:12px;min-width:0}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px;align-items:end}
+.form{display:grid;gap:10px}
+.form label,.two label{display:grid;gap:6px}
+.form label.check{display:flex;align-items:center;gap:8px;font-size:14px}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:12px 0;border-bottom:1px solid var(--line)}
+.row:last-child{border-bottom:0}
+.row>div:first-child{min-width:0}
+.row strong{overflow-wrap:anywhere}
+.end{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.row input.name{width:55%;min-height:40px;font-weight:600}
+.narrow{width:120px;min-height:40px;text-align:right;font-family:ui-monospace,Consolas,monospace}
+.btn{border:0;border-radius:12px;padding:11px 14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);color:var(--ink);width:100%}
+.btn.primary{background:var(--accent);color:var(--accent-ink)}
+.btn.ok{background:var(--in);color:#fff}
+.btn.bad{background:var(--out);color:#fff}
+.btn:disabled{opacity:.5}
+.btn.auto{width:auto}
+.icon{border:0;background:none;color:var(--muted);min-width:40px;min-height:40px;border-radius:10px;font-size:15px;font-weight:700}
+.icon.armed{color:#fff;background:var(--out);padding:0 10px}
+.bar{height:10px;background:var(--soft);border-radius:99px;overflow:hidden;margin:10px 0 4px}
+.bar i{display:block;height:100%;background:var(--in);border-radius:99px;transition:width .4s}
+.bar i.over{background:var(--out)}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+.seg button{border:0;border-radius:10px;min-height:40px;background:transparent;font-weight:600;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--ink);box-shadow:0 1px 3px rgba(0,0,0,.12)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:1px solid var(--line);background:var(--card);border-radius:999px;padding:8px 14px;font-size:14px;font-weight:600;min-height:42px}
+.chip.on{background:var(--accent);color:var(--accent-ink);border-color:var(--accent)}
+.amount{font-family:ui-monospace,Consolas,monospace;font-size:44px;font-weight:600;text-align:center;min-height:84px;border-radius:18px}
+.msg{background:var(--card);border:1px solid var(--line);border-left:4px solid var(--in);border-radius:14px;padding:12px 14px;font-size:14px;display:flex;justify-content:space-between;gap:10px}
+.tips{margin:12px 0 0;padding-left:18px;display:grid;gap:8px;font-size:14px;line-height:1.5}
+.ai{white-space:pre-wrap;font-size:14px;line-height:1.6;margin:12px 0 0;padding:12px;border-radius:14px;background:var(--soft)}
+.tabbar{position:fixed;bottom:0;left:0;right:0;z-index:20;display:grid;grid-template-columns:repeat(5,1fr);background:var(--card);border-top:1px solid var(--line);padding:6px}
+.tabbar button{border:0;background:none;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:11px;font-weight:600;color:var(--muted);min-height:56px}
+.tabbar button.on{color:var(--blue)}
+@media(min-width:700px){.tabbar{left:50%;right:auto;transform:translateX(-50%);width:620px;border-radius:18px 18px 0 0}}
+@media(max-width:380px){.grid2,.acc-grid,.two{grid-template-columns:1fr}}
+</style>
+</head>
+<body>
+<div class="app" id="app"></div>
+<nav class="tabbar" id="tabs"></nav>
+<script>
+const KEY='money_tracker_v2';
+const OUT_CATS=['Food','Transport','Phone','Shopping','Personal','Business','Other'];
+const IN_CATS=['Salary','Freelance','Commission','Other'];
+const REC_CATS=['Phone','Rent','Utilities','Insurance','Subscription','Bills'];
+const MARK='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#17211c"/><rect x="12" y="38" width="9" height="14" rx="2.5" fill="#4ccd8a"/><rect x="27.5" y="28" width="9" height="24" rx="2.5" fill="#6aa8ff"/><rect x="43" y="18" width="9" height="34" rx="2.5" fill="#4ccd8a"/><circle cx="47.5" cy="13" r="6.5" fill="#f5c451"/></svg>';
+const GOAL_TYPES={Emergency:'🛟',Investment:'📈',Holiday:'✈️',Housing:'🏠',Car:'🚗',Education:'🎓',Healthcare:'🩺',Donation:'🤲',Wedding:'💍',Business:'💼',Other:'🎯'};
+const FIREBASE_CFG={apiKey:"AIzaSyCLBVBmFwRt0EP2uWUEW7ckKFZaAPASEcc",authDomain:"my-money-os.firebaseapp.com",projectId:"my-money-os",storageBucket:"my-money-os.firebasestorage.app",messagingSenderId:"911908263770",appId:"1:911908263770:web:773bd2a372fce5d51ac563"};
+const DEF={accs:[{id:'maybank',name:'Maybank',kind:'bank',opening:0},{id:'tng',name:'TNG eWallet',kind:'ewallet',opening:0}],txs:[],recs:[],debts:[],budgets:{Food:800,Transport:300,Shopping:300,Personal:300},goals:[{id:'g1',name:'Emergency fund',type:'Emergency',target:10000,saved:0,deadline:'',monthly:0}],gemini:{key:'',model:'gemini-2.5-flash'},theme:'auto',pref:{acc:'tng'},sync:{cfg:FIREBASE_CFG,at:''},updated:''};
+const TABS=[['home','🏠','Home'],['add','➕','Add'],['plan','📅','Plan'],['debts','💳','Debts'],['settings','⚙️','Settings']];
+const TITLES={home:'Where I am now',add:'Quick add',plan:'Plan & bills',debts:'Debts',settings:'Settings'};
+
+let S=load(), tab='home', msg='', ai='', del=null, installEvt=null, editRec=null;
+const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;render();});
+addEventListener('appinstalled',()=>{installEvt=null;render();});
+let q={amt:'',kind:'out',acc:'',to:'',cat:'Food',note:''};
+let gemMsg='';
+
+const uid=()=>crypto.randomUUID?crypto.randomUUID():'id'+Date.now()+Math.random();
+const rm=n=>'RM '+(Number(n)||0).toLocaleString('en-MY',{minimumFractionDigits:2,maximumFractionDigits:2});
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const ld=(d=new Date())=>new Date(d.getTime()-d.getTimezoneOffset()*60000).toISOString().slice(0,10);
+const today=ld(), thisM=today.slice(0,7), dayNow=+today.slice(8,10);
+const dateFor=(m,day)=>{const [y,mo]=m.split('-').map(Number);const dim=new Date(y,mo,0).getDate();return m+'-'+String(Math.min(day,dim)).padStart(2,'0');};
+const pct=(a,b)=>b>0?Math.max(0,Math.min(100,a/b*100)):0;
+const sum=(arr,f=x=>x.amount)=>arr.reduce((a,x)=>a+f(x),0);
+let syncBusy=false, syncErr='';
+function syncInfo(){
+  if(!S.sync.cfg)return {k:'off',t:'Cloud sync is off',d:'Paste your Firebase config in Settings to connect.'};
+  if(syncBusy)return {k:'busy',t:'Syncing…',d:'Talking to Firebase.'};
+  if(syncErr)return {k:'err',t:'Sync failed',d:syncErr};
+  if(!S.sync.at)return {k:'warn',t:'Not synced yet',d:'Tap Push in Settings to upload your data.'};
+  if((S.updated||'')>S.sync.at)return {k:'warn',t:'Changes not synced',d:'This device has changes that are not in the cloud yet. Tap Push in Settings.'};
+  return {k:'ok',t:'Synced with cloud',d:'Last synced '+new Date(S.sync.at).toLocaleString('en-MY')+'.'};
+}
+const syncPill=()=>{const i=syncInfo();return `<span class="pill ${i.k}" title="${esc(i.d)}">● ${esc(i.t)}</span>`;};
+const syncStatus=()=>{const i=syncInfo();return `<div class="status ${i.k}"><b>● ${esc(i.t)}</b><p class="muted">${esc(i.d)}</p></div>`;};
+const portable=()=>{const {gemini,sync,theme,pref,...rest}=S;return rest;};
+
+function load(){try{const s={...structuredClone(DEF),...JSON.parse(localStorage.getItem(KEY)||'{}')};if(!s.sync||!s.sync.cfg)s.sync={cfg:FIREBASE_CFG,at:s.sync?.at||''};return s;}catch(e){return structuredClone(DEF);}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){msg='This browser blocked saving. Download a backup file from Settings.';}}
+let syncTimer=null;
+function scheduleSync(){if(!S.sync.cfg)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>pushCloud(true),1500);}
+function save(){S.updated=new Date().toISOString();persist();scheduleSync();}
+function flash(t){msg=t;render();}
+function commit(t){if(t)msg=t;save();render();}
+function applyTheme(){const dark=S.theme==='dark'||(S.theme==='auto'&&matchMedia('(prefers-color-scheme: dark)').matches);document.documentElement.dataset.theme=dark?'dark':'light';}
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change',()=>{if(S.theme==='auto')render();});
+
+const accName=x=>S.accs.find(a=>a.id===x)?.name||'—';
+function bal(a){let b=S.accs.find(x=>x.id===a)?.opening||0;for(const t of S.txs){if(t.acc===a)b+=t.kind==='in'?t.amount:-t.amount;else if(t.kind==='move'&&t.to===a)b+=t.amount;}return b;}
+
+function autoPost(){let ch=false;for(const r of S.recs){if(r.last===thisM||!r.auto||dayNow<r.day)continue;ch=true;S.txs.unshift({id:uid(),date:dateFor(thisM,r.day),kind:r.kind,amount:r.amount,acc:r.acc,cat:r.cat,note:'Auto · '+r.name});r.last=thisM;}if(ch)save();}
+
+function calc(){
+  const tx=S.txs.filter(t=>t.date.startsWith(thisM));
+  const spent={};tx.filter(t=>t.kind==='out').forEach(t=>spent[t.cat]=(spent[t.cat]||0)+t.amount);
+  const spentOut=sum(tx.filter(t=>t.kind==='out'));
+  const income=sum(S.recs.filter(r=>r.kind==='in'));
+  const commitment=sum(S.recs.filter(r=>r.kind==='out'))+sum(S.debts.filter(d=>!d.owed),d=>d.minPay)+sum(S.goals.filter(g=>g.saved<g.target),g=>g.monthly||0);
+  const goalSaved=sum(S.goals,g=>g.saved);
+  const budget=Object.values(S.budgets).reduce((a,b)=>a+b,0);
+  const liquid=sum(S.accs,a=>bal(a.id));
+  const owe=sum(S.debts.filter(d=>!d.owed),d=>d.balance);
+  const owed=sum(S.debts.filter(d=>d.owed),d=>d.balance);
+  const net=liquid+goalSaved+owed-owe;
+  const runway=commitment+budget>0?liquid/(commitment+budget):0;
+  const free=income-commitment-budget;
+  const overBudget=Object.keys(S.budgets).filter(c=>(spent[c]||0)>S.budgets[c]);
+  const due=[
+    ...S.recs.filter(r=>r.kind==='out'&&r.last!==thisM).map(r=>({key:'r'+r.id,name:r.name,amount:r.amount,day:r.day,act:'payrec',id:r.id})),
+    ...S.debts.filter(d=>!d.owed&&d.minPay>0&&d.last!==thisM).map(d=>({key:'d'+d.id,name:d.name+' (minimum)',amount:d.minPay,day:d.day,act:'paydebtmin',id:d.id}))
+  ].filter(x=>x.day-dayNow<=14).sort((a,b)=>a.day-b.day);
+  const tips=[free>=0?`${rm(free)} is still unallocated this month after commitments and budgets.`:`Your plan is ${rm(-free)} above expected income. Trim a budget or check recurring income.`];
+  overBudget.forEach(c=>tips.push(`${c} is over budget by ${rm((spent[c]||0)-S.budgets[c])}.`));
+  if(due.length)tips.push(`${due.length} item${due.length>1?'s':''} due in the next 14 days.`);
+  S.goals.filter(g=>g.saved<g.target).slice(0,2).forEach(g=>tips.push(`${g.name} is ${pct(g.saved,g.target).toFixed(0)}% funded, with ${rm(g.target-g.saved)} to go.`));
+  return {spent,spentOut,income,commitment,budget,liquid,goalSaved,owe,owed,net,runway,free,overBudget,due,tips};
+}
+
+function syncForm(){
+  const a=document.getElementById('qamt');if(!a)return;
+  q.amt=a.value;q.note=document.getElementById('qnote').value;
+  const acc=document.getElementById('qacc');if(acc)q.acc=acc.value;
+  const to=document.getElementById('qto');if(to)q.to=to.value;
+}
+
+function tapDel(key,fn){if(del===key){del=null;fn();commit();}else{del=key;render();}}
+const delBtn=(key,onclick)=>`<button class="icon ${del===key?'armed':''}" data-act="${onclick}" data-id="${key.split(':')[1]||''}">${del===key?'Sure?':'✕'}</button>`;
+
+function payDebt(d,amt,acc,mark){
+  if(!(amt>0))return flash('Enter an amount above zero.');
+  if(!d.owed&&amt>bal(acc))return flash(`${accName(acc)} does not have enough balance.`);
+  S.txs.unshift({id:uid(),date:today,kind:d.owed?'in':'out',amount:amt,acc,cat:d.owed?'Repayment':'Debt',note:d.name});
+  d.balance=Math.max(0,d.balance-amt);if(mark)d.last=thisM;
+  commit(`Recorded ${rm(amt)} for ${d.name}.`);
+}
+
+const cloudUrl=c=>`https://firestore.googleapis.com/v1/projects/${c.projectId}/databases/(default)/documents/finance_sync/main?key=${encodeURIComponent(c.apiKey)}`;
+const parseCfg=t=>{const o={};['apiKey','projectId','authDomain','appId'].forEach(k=>{const m=t.match(new RegExp(k+'["\']?\\s*:\\s*["\']([^"\']+)["\']'));if(m)o[k]=m[1];});return o.apiKey&&o.projectId?o:null;};
+async function pushCloud(silent){
+  const c=S.sync.cfg;if(!c)return silent?null:flash('Paste your Firebase config first.');
+  syncBusy=true;syncErr='';render();
+  try{
+    const now=new Date().toISOString();
+    const r=await fetch(cloudUrl(c),{method:'PATCH',headers:{'content-type':'application/json'},body:JSON.stringify({fields:{data:{stringValue:JSON.stringify({...portable(),updated:now})}}})});
+    if(!r.ok)throw new Error('Cloud push failed ('+r.status+'). Check Firestore rules and the config.');
+    S.updated=now;S.sync={cfg:c,at:now};persist();syncBusy=false;
+    silent?render():flash('Pushed to cloud. All changes are saved in the cloud.');
+  }catch(e){syncBusy=false;syncErr=e.message||'Push failed. Check your internet connection.';silent?render():flash(syncErr);}
+}
+async function pullCloud(silent){
+  const c=S.sync.cfg;if(!c)return silent?null:flash('Paste your Firebase config first.');
+  syncBusy=true;syncErr='';render();
+  try{
+    const r=await fetch(cloudUrl(c));if(!r.ok)throw new Error('Cloud pull failed ('+r.status+').');
+    const raw=(await r.json())?.fields?.data?.stringValue;
+    if(!raw)throw new Error('No cloud data yet. Push from your main device first.');
+    const remote=JSON.parse(raw);syncBusy=false;
+    if((remote.updated||'')===(S.updated||'')){S.sync={cfg:c,at:S.updated};persist();return silent?render():flash('Already up to date with cloud.');}
+    if((S.updated||'')>(remote.updated||'')){S.sync={cfg:c,at:S.sync.at};persist();scheduleSync();return silent?render():flash('This device has newer changes. Pushing them to cloud.');}
+    S={...structuredClone(DEF),...remote,gemini:S.gemini,theme:S.theme,pref:S.pref,sync:{cfg:c,at:remote.updated}};
+    persist();silent?render():flash('Pulled newer data from cloud.');
+  }catch(e){syncBusy=false;syncErr=e.message||'Pull failed. Check your internet connection.';silent?render():flash(syncErr);}
+}
+
+async function callGemini(prompt,model){
+  return fetch(`https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent?key=${encodeURIComponent(S.gemini.key)}`,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({contents:[{parts:[{text:prompt}]}]})});
+}
+async function geminiModels(){
+  const r=await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${encodeURIComponent(S.gemini.key)}`);
+  if(!r.ok)throw new Error('Could not read the model list ('+r.status+'). Check the API key in Settings.');
+  const j=await r.json();
+  return (j.models||[]).filter(m=>(m.supportedGenerationMethods||[]).includes('generateContent')).map(m=>m.name.replace('models/',''));
+}
+async function askGemini(){
+  if(!S.gemini.key){ai='Add your Gemini API key in Settings to get an AI read. The tips above work without it.';return render();}
+  const c=calc();ai='Thinking…';render();
+  const data={month:thisM,netPosition:c.net,cash:c.liquid,debts:c.owe,owedToMe:c.owed,expectedIncome:c.income,commitments:c.commitment,budgetTotal:c.budget,spentSoFar:c.spentOut,freeToSpend:c.free,runwayMonths:+c.runway.toFixed(1),goals:S.goals.map(g=>({name:g.name,type:g.type,target:g.target,saved:g.saved,deadline:g.deadline})),overBudget:c.overBudget,dueSoon:c.due.map(d=>({name:d.name,amount:d.amount,day:d.day}))};
+  const prompt=`You are a calm, honest personal finance coach for a Malaysian freelancer who hates manual tracking and wants to see progress. Using only this JSON, reply in at most 5 short lines: where they stand, one win, one risk, and two concrete next steps. Use RM. Do not invent numbers.\n${JSON.stringify(data)}`;
+  try{
+    let model=S.gemini.model||'gemini-2.5-flash';
+    let r=await callGemini(prompt,model);
+    if(r.status===404){
+      // Model name not available to this key: find a working text model and remember it
+      const list=await geminiModels();
+      const pick=list.find(m=>/flash/.test(m)&&!/lite|preview|exp/.test(m))||list.find(m=>/flash/.test(m))||list[0];
+      if(!pick)throw new Error('This key has no text models available. Create a new key in Google AI Studio.');
+      model=pick;r=await callGemini(prompt,model);
+      if(r.ok){S.gemini.model=model;persist();}
+    }
+    if(!r.ok)throw new Error('Gemini error ('+r.status+'). Check the API key in Settings.');
+    const j=await r.json();
+    ai=(j?.candidates?.[0]?.content?.parts?.[0]?.text||'No insight returned.')+'\n\n(Model: '+model+')';
+  }catch(e){ai=e.message||'Gemini request failed.';}
+  render();
+}
+
+function exportBackup(){
+  const a=document.createElement('a');
+  a.href=URL.createObjectURL(new Blob([JSON.stringify(portable(),null,2)],{type:'application/json'}));
+  a.download='money-backup-'+today+'.json';document.body.appendChild(a);a.click();a.remove();
+  flash('Backup downloaded. Keep it somewhere safe.');
+}
+async function importFile(file){
+  try{const p=JSON.parse(await file.text());if(!Array.isArray(p.accs))throw new Error('That is not a money backup file.');
+    S={...structuredClone(DEF),...p,gemini:S.gemini,theme:S.theme,pref:S.pref,sync:S.sync};commit('Backup restored.');}
+  catch(e){flash(e.message||'Could not read that file.');}
+}
+
+function renameBud(i,nu){
+  const keys=Object.keys(S.budgets);const old=keys[i];
+  if(!nu||nu===old)return render();
+  if(S.budgets[nu]!==undefined)return flash(`${nu} already exists.`);
+  S.budgets=Object.fromEntries(keys.map(k=>[k===old?nu:k,S.budgets[k]]));
+  S.txs.forEach(t=>{if(t.cat===old)t.cat=nu;});
+  S.recs.forEach(r=>{if(r.cat===old)r.cat=nu;});
+  commit(`Renamed ${old} to ${nu}.`);
+}
+const handlers={
+  tab(v){syncForm();tab=v;msg='';ai=ai;render();window.scrollTo(0,0);},
+  kind(v){syncForm();q.kind=v;q.cat=v==='in'?'Salary':'Food';render();},
+  chip(v){q.cat=v;document.querySelectorAll('[data-chip]').forEach(x=>x.classList.toggle('on',x.dataset.chip===v));},
+  saveQ(){
+    syncForm();const amt=+q.amt;
+    if(!(amt>0))return flash('Enter an amount above zero.');
+    const acc=q.acc||S.pref.acc||S.accs[0].id;
+    if(q.kind==='move'&&(!q.to||q.to===acc))return flash('Choose a different account to move to.');
+    S.txs.unshift({id:uid(),date:today,kind:q.kind,amount:amt,acc,to:q.kind==='move'?q.to:undefined,cat:q.kind==='move'?'Transfer':q.cat,note:q.note});
+    S.pref.acc=acc;q.amt='';q.note='';
+    commit(`Saved ${rm(amt)} · ${accName(acc)}.`);
+  },
+  payrec(id){const r=S.recs.find(x=>x.id===id);if(!r)return;S.txs.unshift({id:uid(),date:today,kind:r.kind,amount:r.amount,acc:r.acc,cat:r.cat,note:r.name});r.last=thisM;commit(`${r.name} marked paid.`);},
+  paydebtmin(id){const d=S.debts.find(x=>x.id===id);if(d)payDebt(d,d.minPay,d.acc,true);},
+  paydebt(id){const d=S.debts.find(x=>x.id===id);if(d)payDebt(d,+document.getElementById('pa'+id).value||0,d.acc,false);},
+  deltx(id){tapDel('tx:'+id,()=>S.txs=S.txs.filter(t=>t.id!==id));},
+  delrec(id){tapDel('rec:'+id,()=>S.recs=S.recs.filter(r=>r.id!==id));},
+  deldebt(id){tapDel('debt:'+id,()=>S.debts=S.debts.filter(d=>d.id!==id));},
+  delacc(id){tapDel('acc:'+id,()=>S.accs=S.accs.filter(a=>a.id!==id));},
+  saverec(){
+    const name=document.getElementById('rn').value.trim(),amt=+document.getElementById('ra').value,day=Math.min(31,Math.max(1,+document.getElementById('rd').value||1));
+    if(!name||!(amt>0))return flash('Enter a name and an amount.');
+    const kind=document.getElementById('rk').value,cat=kind==='in'?'Salary':document.getElementById('rc').value;
+    const acc=document.getElementById('rac').value,auto=document.getElementById('rauto').checked;
+    if(editRec){const r=S.recs.find(x=>x.id===editRec);if(r)Object.assign(r,{name,kind,amount:amt,day,acc,cat,auto});editRec=null;commit('Recurring item updated.');return;}
+    S.recs.push({id:uid(),name,kind,amount:amt,day,acc,cat,auto,last:kind==='in'&&day<=dayNow?thisM:''});
+    commit('Recurring item added.');
+  },
+  editrec(id){editRec=id;render();},
+  cancelrec(){editRec=null;render();},
+  addbud(){
+    const name=document.getElementById('bn').value.trim(),lim=+document.getElementById('bl').value||0;
+    if(!name)return flash('Enter a category name.');
+    if(S.budgets[name]!==undefined)return flash(`${name} already exists.`);
+    S.budgets[name]=lim;commit(`${name} budget added.`);
+  },
+  delbud(i){const k=Object.keys(S.budgets)[+i];tapDel('bud:'+i,()=>{delete S.budgets[k];});},
+  adddebt(){
+    const name=document.getElementById('dn').value.trim(),bal0=+document.getElementById('db').value;
+    if(!name||!(bal0>0))return flash('Enter a name and a balance above zero.');
+    S.debts.push({id:uid(),name,owed:document.getElementById('dowed').checked,balance:bal0,minPay:+document.getElementById('dm').value||0,day:Math.min(31,Math.max(1,+document.getElementById('dd').value||1)),acc:document.getElementById('dac').value,last:''});
+    commit('Saved.');
+  },
+  addacc(){
+    const name=document.getElementById('an').value.trim();if(!name)return flash('Enter an account name.');
+    S.accs.push({id:uid(),name,kind:document.getElementById('ak').value,opening:0});commit('Account added. Set its opening balance below.');
+  },
+  addgoal(){
+    const name=document.getElementById('gname').value.trim(),target=+document.getElementById('gtarget').value;
+    if(!name||!(target>0))return flash('Enter a goal name and a target above zero.');
+    S.goals.push({id:uid(),name,type:document.getElementById('gtype').value,target,saved:0,deadline:document.getElementById('gdead').value,monthly:+document.getElementById('gmonthly').value||0});
+    commit('Goal created.');
+  },
+  contrib(id){
+    const g=S.goals.find(x=>x.id===id);if(!g)return;
+    const amt=+document.getElementById('gc'+id).value,acc=document.getElementById('gca'+id).value;
+    if(!(amt>0))return flash('Enter an amount above zero.');
+    if(amt>bal(acc))return flash(`${accName(acc)} does not have enough balance.`);
+    S.txs.unshift({id:uid(),date:today,kind:'out',amount:amt,acc,cat:'Goal',note:'Goal · '+g.name});
+    g.saved+=amt;commit(`Added ${rm(amt)} to ${g.name}.`);
+  },
+  gcal(i){window.open(gcalUrl(calItems()[+i]),'_blank');},
+  icsall(){downloadFile('money-reminders.ics','text/calendar',icsText());flash('Calendar file downloaded. Import it into Google Calendar.');},
+  delgoal(id){tapDel('goal:'+id,()=>S.goals=S.goals.filter(g=>g.id!==id));},
+  savegem(){const k=document.getElementById('gk').value.trim();S.gemini={key:k||S.gemini.key,model:document.getElementById('gm').value.trim()||'gemini-2.5-flash'};commit('Gemini settings saved.');},
+  savecfg(){const c=parseCfg(document.getElementById('cfg').value);if(!c)return flash('Could not find apiKey and projectId. Paste the full Firebase config.');S.sync={cfg:c,at:S.sync.at};commit('Cloud config saved. Use Push or Pull.');},
+  push:()=>pushCloud(false),pull:()=>pullCloud(false),
+  export:exportBackup,
+  gemini:askGemini,
+  install(){if(!installEvt)return;installEvt.prompt();installEvt.userChoice.finally(()=>{installEvt=null;render();});},
+};
+
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-act]');if(!b)return;
+  const fn=handlers[b.dataset.act];if(fn)fn(b.dataset.id??b.dataset.v);
+});
+document.addEventListener('change',e=>{
+  const t=e.target;
+  if(t.dataset.budget){S.budgets[t.dataset.budget]=+t.value||0;commit();}
+  else if(t.dataset.rename!==undefined){renameBud(+t.dataset.rename,t.value.trim());}
+  else if(t.dataset.open){const a=S.accs.find(x=>x.id===t.dataset.open);if(a){a.opening=+t.value||0;commit();}}
+  else if(t.id==='theme'){S.theme=t.value;save();applyTheme();}
+  else if(t.id==='imp'&&t.files[0]){importFile(t.files[0]);}
+});
+
+function homeView(c){
+  const act=c.due.map(d=>`<div class="row"><div><strong>${esc(d.name)}</strong><p class="muted">${d.day<dayNow?'Overdue · ':'Due day '+d.day+' · '}${rm(d.amount)}</p></div><button class="btn ok auto" data-act="${d.act}" data-id="${d.id}">✓ Paid</button></div>`).join('');
+  return `
+  <section class="card hero"><p class="label">Net position</p><p class="big ${c.net<0?'out':''}">${rm(c.net)}</p>
+    <p class="muted">Cash ${rm(c.liquid)} · Debts ${rm(c.owe)} · Owed to you ${rm(c.owed)}</p>
+
+    <p class="muted">Goals saved ${rm(c.goalSaved)} · Runway ${c.runway.toFixed(1)} months</p></section>
+  ${S.goals.length?`<section class="card"><p class="label">Goals progress</p>${S.goals.map(g=>{const p=pct(g.saved,g.target);return `<div style="margin-top:12px"><div class="row" style="padding:0;border:0"><span>${GOAL_TYPES[g.type]||'🎯'} ${esc(g.name)}</span><span class="muted">${p.toFixed(0)}%</span></div><div class="bar"><i style="width:${p}%"></i></div></div>`;}).join('')}</section>`:''}
+  <section class="card"><p class="label">This month's plan</p><div class="grid2">
+    <div><p class="label">Expected income</p><p class="big sm in">${rm(c.income)}</p></div>
+    <div><p class="label">Commitments</p><p class="big sm">${rm(c.commitment)}</p></div>
+    <div><p class="label">Budget</p><p class="big sm">${rm(c.budget)}</p></div>
+    <div><p class="label">Free to spend</p><p class="big sm ${c.free>=0?'in':'out'}">${rm(c.free)}</p></div></div>
+    <p class="muted">Spent so far this month: ${rm(c.spentOut)}</p></section>
+  <section class="card"><p class="label">Accounts</p><div class="acc-grid">${S.accs.map(a=>`<div class="acc"><strong>${esc(a.name)}</strong><p class="big sm">${rm(bal(a.id))}</p></div>`).join('')}</div></section>
+  <section class="card"><p class="label">Due soon</p>${c.due.length?act:'<p class="muted">Everything due in the next two weeks is settled. ✓</p>'}</section>
+  <section class="card"><p class="label">Budget this month</p>${Object.entries(S.budgets).map(([k,l])=>{const sp=c.spent[k]||0;return `<div style="margin-top:12px"><div class="row" style="padding:0;border:0"><span>${esc(k)}</span><span class="muted">${rm(sp)} / ${rm(l)}</span></div><div class="bar"><i class="${sp>l?'over':''}" style="width:${pct(sp,l)}%"></i></div></div>`;}).join('')}</section>
+  <section class="card"><div class="row" style="padding:0;border:0"><p class="label">Insight</p><button class="btn primary auto" data-act="gemini">✨ Ask Gemini</button></div>
+    <ul class="tips">${c.tips.map(t=>`<li>${esc(t)}</li>`).join('')}</ul>${ai?`<p class="ai">${esc(ai)}</p>`:''}</section>
+  <section class="card"><p class="label">Recent activity</p>${S.txs.slice(0,12).map(t=>`<div class="row"><div><strong>${esc(t.note||t.cat)}</strong><p class="muted">${t.date} · ${t.kind==='move'?esc(accName(t.acc))+' → '+esc(accName(t.to)):esc(t.cat)+' · '+esc(accName(t.acc))}</p></div><div class="end"><strong class="${t.kind==='out'?'out':t.kind==='in'?'in':''}">${t.kind==='out'?'−':t.kind==='in'?'+':''}${rm(t.amount)}</strong>${delBtn('tx:'+t.id,'deltx')}</div></div>`).join('')||'<p class="muted">Nothing logged yet. Use Add — it takes two taps.</p>'}</section>`;
+}
+
+function addView(){
+  const acc=q.acc||S.pref.acc||S.accs[0].id;
+  const cats=q.kind==='in'?IN_CATS:Object.keys(S.budgets);
+  return `<section class="card form">
+    <div class="seg">${[['out','Expense'],['in','Income'],['move','Move']].map(([k,l])=>`<button class="${q.kind===k?'on':''}" data-act="kind" data-id="${k}">${l}</button>`).join('')}</div>
+    <input id="qamt" class="amount" inputmode="decimal" placeholder="0.00" value="${esc(q.amt)}">
+    <label><span class="label">${q.kind==='move'?'From':'Account'}</span><select id="qacc">${S.accs.map(a=>`<option value="${a.id}" ${a.id===acc?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>
+    ${q.kind==='move'
+      ?`<label><span class="label">To</span><select id="qto"><option value="">Choose account</option>${S.accs.filter(a=>a.id!==acc).map(a=>`<option value="${a.id}" ${a.id===q.to?'selected':''}>${esc(a.name)}</option>`).join('')}</select></label>`
+      :`<div class="chips">${cats.map(c=>`<button class="chip ${q.cat===c?'on':''}" data-chip="${c}" data-act="chip" data-id="${c}">${c}</button>`).join('')}</div>`}
+    <input id="qnote" placeholder="Note (optional)" value="${esc(q.note)}">
+    <button class="btn ${q.kind==='in'?'ok':q.kind==='out'?'bad':'primary'}" data-act="saveQ">Save ${q.kind==='in'?'income':q.kind==='out'?'expense':'transfer'}</button>
+  </section>`;
+}
+
+const addDays=(s,n)=>{const d=new Date(s+'T00:00:00');d.setDate(d.getDate()+n);return ld(d);};
+const nextDue=day=>{let d=dateFor(thisM,day);if(d<today){const n=new Date(today+'T00:00:00');n.setDate(1);n.setMonth(n.getMonth()+1);d=dateFor(ld(n).slice(0,7),day);}return d;};
+function calItems(){
+  const items=[];
+  S.recs.forEach(r=>items.push({title:(r.kind==='in'?'Income: ':'Pay bill: ')+r.name,day:r.day,desc:`${r.kind==='in'?'Expected income':'Bill'} ${rm(r.amount)} via ${accName(r.acc)}.`,uid:'rec-'+r.id}));
+  S.debts.filter(d=>!d.owed&&d.minPay>0).forEach(d=>items.push({title:'Pay minimum: '+d.name,day:d.day,desc:`Minimum ${rm(d.minPay)} via ${accName(d.acc)}. Balance left ${rm(d.balance)}.`,uid:'debt-'+d.id}));
+  items.push({title:'Money check-in',day:1,desc:'Open Money Tracker and review where you stand this month.',uid:'checkin'});
+  return items;
+}
+function gcalUrl(it){
+  const s=nextDue(it.day),e=addDays(s,1);
+  return 'https://calendar.google.com/calendar/render?action=TEMPLATE&text='+encodeURIComponent(it.title)
+    +'&dates='+s.replace(/-/g,'')+'/'+e.replace(/-/g,'')
+    +'&details='+encodeURIComponent(it.desc)+'&recur='+encodeURIComponent('RRULE:FREQ=MONTHLY');
+}
+const icsEsc=s=>String(s).replace(/\\/g,'\\\\').replace(/;/g,'\\;').replace(/,/g,'\\,').replace(/\n/g,'\\n');
+function icsText(){
+  const stamp=new Date().toISOString().replace(/[-:]/g,'').replace(/\.\d{3}/,'');
+  const ev=calItems().map(it=>{const s=nextDue(it.day),e=addDays(s,1);return ['BEGIN:VEVENT','UID:'+it.uid+'@money-tracker','DTSTAMP:'+stamp,'DTSTART;VALUE=DATE:'+s.replace(/-/g,''),'DTEND;VALUE=DATE:'+e.replace(/-/g,''),'RRULE:FREQ=MONTHLY','SUMMARY:'+icsEsc(it.title),'DESCRIPTION:'+icsEsc(it.desc),'BEGIN:VALARM','TRIGGER:-P1D','ACTION:DISPLAY','DESCRIPTION:Reminder','END:VALARM','END:VEVENT'].join('\r\n');});
+  return ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Money Tracker//EN',ev.join('\r\n'),'END:VCALENDAR'].join('\r\n');
+}
+function downloadFile(name,type,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;document.body.appendChild(a);a.click();a.remove();}
+function calSection(){
+  const items=calItems();
+  return `<section class="card"><p class="label">Calendar reminders</p>
+    <p class="muted">Each item becomes a monthly event. Google Calendar sends the alert at the time set in your calendar's notification settings.</p>
+    ${items.map((it,i)=>`<div class="row"><div><strong>${esc(it.title)}</strong><p class="muted">Day ${it.day} · next ${nextDue(it.day)}</p></div><button class="btn primary auto" data-act="gcal" data-id="${i}">+ Google Calendar</button></div>`).join('')}
+    <button class="btn" style="margin-top:12px" data-act="icsall">Download all as .ics (any calendar)</button>
+    <p class="muted">To import the file in Google Calendar: Settings → Import &amp; export → Import. It also works with Apple Calendar and Outlook.</p></section>`;
+}
+const monthsLeft=d=>{if(!d)return 0;const a=new Date(d+'T00:00:00'),b=new Date(today+'T00:00:00');return Math.max(1,(a.getFullYear()-b.getFullYear())*12+(a.getMonth()-b.getMonth()));};
+function goalsSection(){
+  const cards=S.goals.map(g=>{
+    const p=pct(g.saved,g.target),left=Math.max(0,g.target-g.saved),m=monthsLeft(g.deadline),done=g.saved>=g.target;
+    const status=done?'Achieved 🎉':!g.deadline?'No deadline':(g.saved+(g.monthly||0)*m>=g.target?'On track':'Behind');
+    return `<div class="debt"><div class="row" style="padding:0;border:0"><div><strong>${GOAL_TYPES[g.type]||'🎯'} ${esc(g.name)}</strong><p class="muted">${esc(g.type)} · ${status}${g.deadline?' · by '+g.deadline:''}</p></div>${delBtn('goal:'+g.id,'delgoal')}</div>
+    <p class="big sm">${rm(g.saved)} <span class="muted">of ${rm(g.target)}</span></p>
+    <div class="bar"><i style="width:${p}%"></i></div>
+    <p class="muted">${p.toFixed(0)}% · ${rm(left)} to go${m&&!done?` · about ${rm(left/m)} a month for ${m} month${m>1?'s':''}`:''}</p>
+    ${done?'':`<div class="two" style="margin-top:10px"><input id="gc${g.id}" inputmode="decimal" placeholder="Amount RM"><select id="gca${g.id}">${S.accs.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div><button class="btn ok" style="margin-top:8px" data-act="contrib" data-id="${g.id}">+ Add money to goal</button>`}</div>`;
+  }).join('');
+  return `<section class="card"><p class="label">Financial goals</p>
+    <p class="muted">Money added to a goal leaves your account and counts as saved. Deleting a goal does not return its money.</p>
+    ${cards||'<p class="muted">No goals yet. Create your first one below.</p>'}
+    <div class="form" style="margin-top:14px">
+      <label><span class="label">Goal type</span><select id="gtype">${Object.keys(GOAL_TYPES).map(t=>`<option value="${t}">${GOAL_TYPES[t]} ${t}</option>`).join('')}</select></label>
+      <input id="gname" placeholder="Name, e.g. Trip to Langkawi">
+      <div class="two"><input id="gtarget" inputmode="decimal" placeholder="Target RM"><label><span class="label">Deadline</span><input id="gdead" type="date"></label></div>
+      <input id="gmonthly" inputmode="decimal" placeholder="Planned saving per month RM (optional)">
+      <button class="btn primary" data-act="addgoal">Create goal</button></div></section>`;
+}
+function planView(){
+  const e=editRec?S.recs.find(r=>r.id===editRec):null;
+  const v=e||{kind:'out',name:'',amount:'',day:1,acc:'',cat:'Phone',auto:false};
+  const recRows=S.recs.map(r=>`<div class="row"><div><strong>${esc(r.name)}</strong><p class="muted">${r.kind==='in'?'Income':'Bill'} · day ${r.day} · ${esc(accName(r.acc))} · ${r.auto?'auto':'manual'}</p></div><div class="end"><strong class="${r.kind==='in'?'in':'out'}">${rm(r.amount)}</strong><button class="icon" aria-label="Edit ${esc(r.name)}" data-act="editrec" data-id="${r.id}">✎</button>${delBtn('rec:'+r.id,'delrec')}</div></div>`).join('');
+  const accOpts=S.accs.map(a=>`<option value="${a.id}" ${a.id===(v.acc||S.pref.acc)?'selected':''}>${esc(a.name)}</option>`).join('');
+  const catOpts=REC_CATS.map(c=>`<option ${c===v.cat?'selected':''}>${c}</option>`).join('');
+  const budRows=Object.keys(S.budgets).map((c,i)=>`<div class="row"><input class="name" value="${esc(c)}" data-rename="${i}" aria-label="Category name"><div class="end"><input class="narrow" inputmode="decimal" value="${S.budgets[c]||''}" placeholder="0" data-budget="${esc(c)}">${delBtn('bud:'+i,'delbud')}</div></div>`).join('');
+  return goalsSection()+calSection()+`
+  <section class="card"><p class="label">Recurring income & bills</p>
+    <p class="muted">Income with auto posts itself on its day. Bills wait under Due soon until you tap Paid (or post automatically if auto is ticked).</p>
+    ${recRows||'<p class="muted">None yet.</p>'}
+    <div class="form" style="margin-top:14px">
+      <p class="label">${e?'Editing: '+esc(e.name):'Add income or bill'}</p>
+      <div class="two"><label><span class="label">Type</span><select id="rk">${[['in','Income'],['out','Bill']].map(([k,l])=>`<option value="${k}" ${k===v.kind?'selected':''}>${l}</option>`).join('')}</select></label>
+        <label><span class="label">Category (bills)</span><select id="rc">${catOpts}</select></label></div>
+      <input id="rn" value="${esc(v.name)}" placeholder="e.g. Maybank salary or Phone plan">
+      <div class="two"><input id="ra" inputmode="decimal" value="${v.amount||''}" placeholder="Amount RM"><input id="rd" inputmode="numeric" value="${v.day}" placeholder="Day of month (1–31)"></div>
+      <label><span class="label">Account</span><select id="rac">${accOpts}</select></label>
+      <label class="check"><input type="checkbox" id="rauto" ${v.auto?'checked':''}> Auto-post on its day</label>
+      <div class="two"><button class="btn primary" data-act="saverec">${e?'Save changes':'Add recurring item'}</button>${e?'<button class="btn" data-act="cancelrec">Cancel</button>':''}</div>
+    </div></section>
+  <section class="card"><p class="label">Monthly budget limits</p>
+    <p class="muted">Rename a category, change its limit, or remove it. Renaming keeps past spending linked.</p>
+    ${budRows}
+    <div class="two" style="margin-top:14px"><input id="bn" placeholder="New category, e.g. Gifts"><input id="bl" inputmode="decimal" placeholder="Limit RM"></div>
+    <button class="btn primary" style="margin-top:10px" data-act="addbud">Add budget category</button></section>`;
+}
+function debtsView(){
+  const rows=S.debts.map(d=>`<div class="row" style="display:block"><div class="row" style="padding:0;border:0"><div><strong>${esc(d.name)}</strong><p class="muted">${d.owed?'Owed to you':'You owe'} · ${rm(d.balance)} left${d.minPay>0?` · min ${rm(d.minPay)}/mo · day ${d.day}`:''}${!d.owed&&d.minPay>0?` · ~${Math.ceil(d.balance/d.minPay)} months to clear`:''}</p></div>${delBtn('debt:'+d.id,'deldebt')}</div>
+    <div class="two" style="margin-top:10px"><input id="pa${d.id}" inputmode="decimal" placeholder="Amount RM"><button class="btn ${d.owed?'ok':'primary'}" data-act="paydebt" data-id="${d.id}">${d.owed?'Record received':'Record payment'}</button></div></div>`).join('');
+  return `<section class="card"><p class="label">Debts & money owed to you</p>${rows||'<p class="muted">No debts or receivables yet. Add one below.</p>'}</section>
+  <section class="card form"><p class="label">Add debt or receivable</p>
+    <label class="check"><input type="checkbox" id="dowed"> Someone owes this to me</label>
+    <input id="dn" placeholder="e.g. Credit card, PTPTN, car loan">
+    <div class="two"><input id="db" inputmode="decimal" placeholder="Balance RM"><input id="dm" inputmode="decimal" placeholder="Min payment RM"></div>
+    <div class="two"><input id="dd" inputmode="numeric" placeholder="Due day (1–31)"><select id="dac">${S.accs.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('')}</select></div>
+    <button class="btn primary" data-act="adddebt">Save</button></section>`;
+}
+
+function settingsView(){
+  const used=id=>S.txs.some(t=>t.acc===id||t.to===id)||S.recs.some(r=>r.acc===id);
+  return `
+  <section class="card"><p class="label">Theme</p><div class="seg" style="margin-top:10px"><select id="theme" style="grid-column:1/-1">
+    <option value="auto" ${S.theme==='auto'?'selected':''}>Follow phone</option><option value="light" ${S.theme==='light'?'selected':''}>Day</option><option value="dark" ${S.theme==='dark'?'selected':''}>Night</option></select></div></section>
+  <section class="card"><p class="label">Accounts</p><p class="muted">Set each opening balance so the numbers match your bank and eWallet.</p>
+    ${S.accs.map(a=>`<div class="row"><div><strong>${esc(a.name)}</strong><p class="muted">${a.kind==='bank'?'Bank':a.kind==='ewallet'?'eWallet':'Cash'} · opening balance</p></div><div class="end"><input class="narrow" inputmode="decimal" value="${a.opening||''}" placeholder="0" data-open="${a.id}">${used(a.id)?'':delBtn('acc:'+a.id,'delacc')}</div></div>`).join('')}
+    <div class="two" style="margin-top:12px"><input id="an" placeholder="New account name"><select id="ak"><option value="bank">Bank</option><option value="ewallet">eWallet</option><option value="cash">Cash</option></select></div>
+    <button class="btn primary" style="margin-top:10px" data-act="addacc">Add account</button></section>
+  <section class="card form"><p class="label">Install app</p>
+    ${isInstalled()?'<p class="muted">✓ My Money OS is installed on this device and opens in its own window.</p>'
+      :installEvt?'<p class="muted">Install My Money OS to open it like an app, with its own icon and offline access.</p><button class="btn primary" data-act="install">Install app</button>'
+      :'<p class="muted"><b>iPhone (Safari):</b> tap Share → Add to Home Screen.<br><b>Android (Chrome):</b> menu ⋮ → Install app or Add to Home screen.<br><b>Desktop (Chrome/Edge):</b> click the install icon in the address bar.</p>'}</section>
+  <section class="card form"><p class="label">Gemini insight</p><p class="muted">Stored only in this browser. A summary of your numbers is sent only when you tap Ask Gemini.</p>
+    <input id="gk" type="password" autocomplete="off" placeholder="${S.gemini.key?'Key saved · type to replace':'Gemini API key'}">
+    <input id="gm" value="${esc(S.gemini.model)}" placeholder="Model">
+    <button class="btn primary" data-act="savegem">Save Gemini settings</button></section>
+  <section class="card form"><p class="label">Cloud sync (Firebase)</p>
+    ${syncStatus()}
+    <p class="muted">${S.sync.cfg?`Connected to ${esc(S.sync.cfg.projectId)}. Last pushed ${S.sync.at?new Date(S.sync.at).toLocaleString('en-MY'):'never'}.`:'Paste the full Firebase config once. The keys are picked out automatically.'}</p>
+    <textarea id="cfg" placeholder='const firebaseConfig = { apiKey: "...", projectId: "...", ... }'></textarea>
+    <div class="two"><button class="btn" data-act="savecfg">Save config</button><button class="btn primary" data-act="push">Push</button></div>
+    <button class="btn" data-act="pull">Pull from cloud</button></section>
+  <section class="card form"><p class="label">Backup file</p>
+    <p class="muted">Data lives in this browser. Download a backup regularly, and use it to restore or move to another device. Backups do not include your Gemini key.</p>
+    <button class="btn primary" data-act="export">Download backup</button>
+    <label class="btn" style="cursor:pointer">Restore from backup file<input id="imp" type="file" accept="application/json" hidden></label></section>`;
+}
+
+function render(){
+  applyTheme();
+  const c=calc();
+  const body={home:()=>homeView(c),add:addView,plan:planView,debts:debtsView,settings:settingsView}[tab]();
+  document.getElementById('app').innerHTML=`
+    <header><div class="brand">${MARK}<div><b>My Money <span>OS</span></b><p class="label">Personal finance · RM</p></div></div><h1>${TITLES[tab]}</h1>${syncPill()}</header>
+    ${msg?`<div class="msg"><span>${esc(msg)}</span><button class="icon" onclick="msg='';render()">✕</button></div>`:''}
+    ${body}`;
+  document.getElementById('tabs').innerHTML=TABS.map(([id,ic,l])=>`<button class="${tab===id?'on':''}" data-act="tab" data-id="${id}"><span>${ic}</span>${l}</button>`).join('');
+}
+
+autoPost();
+render();
+addEventListener('online',()=>{if(S.sync.cfg&&syncInfo().k!=='ok')scheduleSync();});
+if(S.sync.cfg)pullCloud(true);
+if('serviceWorker' in navigator){addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));}
+</script>
+</body>
+</html>
