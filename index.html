@@ -95,7 +95,8 @@ const IN_CATS=['Salary','Freelance','Commission','Other'];
 const REC_CATS=['Phone','Rent','Utilities','Insurance','Subscription','Bills'];
 const MARK='<svg viewBox="0 0 64 64" aria-hidden="true"><rect width="64" height="64" rx="16" fill="#17211c"/><rect x="12" y="38" width="9" height="14" rx="2.5" fill="#4ccd8a"/><rect x="27.5" y="28" width="9" height="24" rx="2.5" fill="#6aa8ff"/><rect x="43" y="18" width="9" height="34" rx="2.5" fill="#4ccd8a"/><circle cx="47.5" cy="13" r="6.5" fill="#f5c451"/></svg>';
 const GOAL_TYPES={Emergency:'🛟',Investment:'📈',Holiday:'✈️',Housing:'🏠',Car:'🚗',Education:'🎓',Healthcare:'🩺',Donation:'🤲',Wedding:'💍',Business:'💼',Other:'🎯'};
-const DEF={accs:[{id:'maybank',name:'Maybank',kind:'bank',opening:0},{id:'tng',name:'TNG eWallet',kind:'ewallet',opening:0}],txs:[],recs:[],debts:[],budgets:{Food:800,Transport:300,Shopping:300,Personal:300},goals:[{id:'g1',name:'Emergency fund',type:'Emergency',target:10000,saved:0,deadline:'',monthly:0}],gemini:{key:'',model:'gemini-2.5-flash'},theme:'auto',pref:{acc:'tng'},sync:{cfg:null,at:''},updated:''};
+const FIREBASE_CFG={apiKey:"AIzaSyCLBVBmFwRt0EP2uWUEW7ckKFZaAPASEcc",authDomain:"my-money-os.firebaseapp.com",projectId:"my-money-os",storageBucket:"my-money-os.firebasestorage.app",messagingSenderId:"911908263770",appId:"1:911908263770:web:773bd2a372fce5d51ac563"};
+const DEF={accs:[{id:'maybank',name:'Maybank',kind:'bank',opening:0},{id:'tng',name:'TNG eWallet',kind:'ewallet',opening:0}],txs:[],recs:[],debts:[],budgets:{Food:800,Transport:300,Shopping:300,Personal:300},goals:[{id:'g1',name:'Emergency fund',type:'Emergency',target:10000,saved:0,deadline:'',monthly:0}],gemini:{key:'',model:'gemini-2.5-flash'},theme:'auto',pref:{acc:'tng'},sync:{cfg:FIREBASE_CFG,at:''},updated:''};
 const TABS=[['home','🏠','Home'],['add','➕','Add'],['plan','📅','Plan'],['debts','💳','Debts'],['settings','⚙️','Settings']];
 const TITLES={home:'Where I am now',add:'Quick add',plan:'Plan & bills',debts:'Debts',settings:'Settings'};
 
@@ -127,7 +128,7 @@ const syncPill=()=>{const i=syncInfo();return `<span class="pill ${i.k}" title="
 const syncStatus=()=>{const i=syncInfo();return `<div class="status ${i.k}"><b>● ${esc(i.t)}</b><p class="muted">${esc(i.d)}</p></div>`;};
 const portable=()=>{const {gemini,sync,theme,pref,...rest}=S;return rest;};
 
-function load(){try{return {...structuredClone(DEF),...JSON.parse(localStorage.getItem(KEY)||'{}')};}catch(e){return structuredClone(DEF);}}
+function load(){try{const s={...structuredClone(DEF),...JSON.parse(localStorage.getItem(KEY)||'{}')};if(!s.sync||!s.sync.cfg)s.sync={cfg:FIREBASE_CFG,at:s.sync?.at||''};return s;}catch(e){return structuredClone(DEF);}}
 function persist(){try{localStorage.setItem(KEY,JSON.stringify(S));}catch(e){msg='This browser blocked saving. Download a backup file from Settings.';}}
 let syncTimer=null;
 function scheduleSync(){if(!S.sync.cfg)return;clearTimeout(syncTimer);syncTimer=setTimeout(()=>pushCloud(true),1500);}
