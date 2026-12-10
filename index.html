@@ -56,6 +56,7 @@ h1{margin:2px 0 0;font-size:28px;letter-spacing:-.01em}
 .row>div:first-child{min-width:0}
 .row strong{overflow-wrap:anywhere}
 .end{display:flex;align-items:center;gap:6px;flex-shrink:0}
+.row input.name{width:55%;min-height:40px;font-weight:600}
 .narrow{width:120px;min-height:40px;text-align:right;font-family:ui-monospace,Consolas,monospace}
 .btn{border:0;border-radius:12px;padding:11px 14px;font-weight:600;min-height:44px;display:inline-flex;align-items:center;justify-content:center;gap:6px;background:var(--soft);color:var(--ink);width:100%}
 .btn.primary{background:var(--accent);color:var(--accent-ink)}
@@ -100,7 +101,7 @@ const DEF={accs:[{id:'maybank',name:'Maybank',kind:'bank',opening:0},{id:'tng',n
 const TABS=[['home','🏠','Home'],['add','➕','Add'],['plan','📅','Plan'],['debts','💳','Debts'],['settings','⚙️','Settings']];
 const TITLES={home:'Where I am now',add:'Quick add',plan:'Plan & bills',debts:'Debts',settings:'Settings'};
 
-let S=load(), tab='home', msg='', ai='', del=null, installEvt=null;
+let S=load(), tab='home', msg='', ai='', del=null, installEvt=null, editRec=null;
 const isInstalled=()=>matchMedia('(display-mode: standalone)').matches||navigator.standalone===true;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();installEvt=e;render();});
 addEventListener('appinstalled',()=>{installEvt=null;render();});
@@ -259,6 +260,15 @@ async function importFile(file){
   catch(e){flash(e.message||'Could not read that file.');}
 }
 
+function renameBud(i,nu){
+  const keys=Object.keys(S.budgets);const old=keys[i];
+  if(!nu||nu===old)return render();
+  if(S.budgets[nu]!==undefined)return flash(`${nu} already exists.`);
+  S.budgets=Object.fromEntries(keys.map(k=>[k===old?nu:k,S.budgets[k]]));
+  S.txs.forEach(t=>{if(t.cat===old)t.cat=nu;});
+  S.recs.forEach(r=>{if(r.cat===old)r.cat=nu;});
+  commit(`Renamed ${old} to ${nu}.`);
+}
 const handlers={
   tab(v){syncForm();tab=v;msg='';ai=ai;render();window.scrollTo(0,0);},
   kind(v){syncForm();q.kind=v;q.cat=v==='in'?'Salary':'Food';render();},
@@ -279,13 +289,24 @@ const handlers={
   delrec(id){tapDel('rec:'+id,()=>S.recs=S.recs.filter(r=>r.id!==id));},
   deldebt(id){tapDel('debt:'+id,()=>S.debts=S.debts.filter(d=>d.id!==id));},
   delacc(id){tapDel('acc:'+id,()=>S.accs=S.accs.filter(a=>a.id!==id));},
-  addrec(){
+  saverec(){
     const name=document.getElementById('rn').value.trim(),amt=+document.getElementById('ra').value,day=Math.min(31,Math.max(1,+document.getElementById('rd').value||1));
     if(!name||!(amt>0))return flash('Enter a name and an amount.');
     const kind=document.getElementById('rk').value,cat=kind==='in'?'Salary':document.getElementById('rc').value;
-    S.recs.push({id:uid(),name,kind,amount:amt,day,acc:document.getElementById('rac').value,cat,auto:document.getElementById('rauto').checked,last:kind==='in'&&day<=dayNow?thisM:''});
+    const acc=document.getElementById('rac').value,auto=document.getElementById('rauto').checked;
+    if(editRec){const r=S.recs.find(x=>x.id===editRec);if(r)Object.assign(r,{name,kind,amount:amt,day,acc,cat,auto});editRec=null;commit('Recurring item updated.');return;}
+    S.recs.push({id:uid(),name,kind,amount:amt,day,acc,cat,auto,last:kind==='in'&&day<=dayNow?thisM:''});
     commit('Recurring item added.');
   },
+  editrec(id){editRec=id;render();},
+  cancelrec(){editRec=null;render();},
+  addbud(){
+    const name=document.getElementById('bn').value.trim(),lim=+document.getElementById('bl').value||0;
+    if(!name)return flash('Enter a category name.');
+    if(S.budgets[name]!==undefined)return flash(`${name} already exists.`);
+    S.budgets[name]=lim;commit(`${name} budget added.`);
+  },
+  delbud(i){const k=Object.keys(S.budgets)[+i];tapDel('bud:'+i,()=>{delete S.budgets[k];});},
   adddebt(){
     const name=document.getElementById('dn').value.trim(),bal0=+document.getElementById('db').value;
     if(!name||!(bal0>0))return flash('Enter a name and a balance above zero.');
@@ -328,6 +349,7 @@ document.addEventListener('click',e=>{
 document.addEventListener('change',e=>{
   const t=e.target;
   if(t.dataset.budget){S.budgets[t.dataset.budget]=+t.value||0;commit();}
+  else if(t.dataset.rename!==undefined){renameBud(+t.dataset.rename,t.value.trim());}
   else if(t.dataset.open){const a=S.accs.find(x=>x.id===t.dataset.open);if(a){a.opening=+t.value||0;commit();}}
   else if(t.id==='theme'){S.theme=t.value;save();applyTheme();}
   else if(t.id==='imp'&&t.files[0]){importFile(t.files[0]);}
@@ -357,7 +379,7 @@ function homeView(c){
 
 function addView(){
   const acc=q.acc||S.pref.acc||S.accs[0].id;
-  const cats=q.kind==='in'?IN_CATS:OUT_CATS;
+  const cats=q.kind==='in'?IN_CATS:Object.keys(S.budgets);
   return `<section class="card form">
     <div class="seg">${[['out','Expense'],['in','Income'],['move','Move']].map(([k,l])=>`<button class="${q.kind===k?'on':''}" data-act="kind" data-id="${k}">${l}</button>`).join('')}</div>
     <input id="qamt" class="amount" inputmode="decimal" placeholder="0.00" value="${esc(q.amt)}">
@@ -422,24 +444,32 @@ function goalsSection(){
       <button class="btn primary" data-act="addgoal">Create goal</button></div></section>`;
 }
 function planView(){
-  const recRows=S.recs.map(r=>`<div class="row"><div><strong>${esc(r.name)}</strong><p class="muted">${r.kind==='in'?'Income':'Bill'} · day ${r.day} · ${esc(accName(r.acc))} · ${r.auto?'auto':'manual'}</p></div><div class="end"><strong class="${r.kind==='in'?'in':'out'}">${rm(r.amount)}</strong>${delBtn('rec:'+r.id,'delrec')}</div></div>`).join('');
-  const accOpts=S.accs.map(a=>`<option value="${a.id}">${esc(a.name)}</option>`).join('');
-  return goalsSection()+calSection()+`<section class="card"><p class="label">Recurring income & bills</p>
+  const e=editRec?S.recs.find(r=>r.id===editRec):null;
+  const v=e||{kind:'out',name:'',amount:'',day:1,acc:'',cat:'Phone',auto:false};
+  const recRows=S.recs.map(r=>`<div class="row"><div><strong>${esc(r.name)}</strong><p class="muted">${r.kind==='in'?'Income':'Bill'} · day ${r.day} · ${esc(accName(r.acc))} · ${r.auto?'auto':'manual'}</p></div><div class="end"><strong class="${r.kind==='in'?'in':'out'}">${rm(r.amount)}</strong><button class="icon" aria-label="Edit ${esc(r.name)}" data-act="editrec" data-id="${r.id}">✎</button>${delBtn('rec:'+r.id,'delrec')}</div></div>`).join('');
+  const accOpts=S.accs.map(a=>`<option value="${a.id}" ${a.id===(v.acc||S.pref.acc)?'selected':''}>${esc(a.name)}</option>`).join('');
+  const catOpts=REC_CATS.map(c=>`<option ${c===v.cat?'selected':''}>${c}</option>`).join('');
+  const budRows=Object.keys(S.budgets).map((c,i)=>`<div class="row"><input class="name" value="${esc(c)}" data-rename="${i}" aria-label="Category name"><div class="end"><input class="narrow" inputmode="decimal" value="${S.budgets[c]||''}" placeholder="0" data-budget="${esc(c)}">${delBtn('bud:'+i,'delbud')}</div></div>`).join('');
+  return goalsSection()+calSection()+`
+  <section class="card"><p class="label">Recurring income & bills</p>
     <p class="muted">Income with auto posts itself on its day. Bills wait under Due soon until you tap Paid (or post automatically if auto is ticked).</p>
     ${recRows||'<p class="muted">None yet.</p>'}
     <div class="form" style="margin-top:14px">
-      <div class="two"><label><span class="label">Type</span><select id="rk"><option value="in">Income</option><option value="out">Bill</option></select></label>
-        <label><span class="label">Category (bills)</span><select id="rc">${REC_CATS.map(c=>`<option>${c}</option>`).join('')}</select></label></div>
-      <input id="rn" placeholder="e.g. Maybank salary or Phone plan">
-      <div class="two"><input id="ra" inputmode="decimal" placeholder="Amount RM"><input id="rd" inputmode="numeric" placeholder="Day of month (1–31)"></div>
+      <p class="label">${e?'Editing: '+esc(e.name):'Add income or bill'}</p>
+      <div class="two"><label><span class="label">Type</span><select id="rk">${[['in','Income'],['out','Bill']].map(([k,l])=>`<option value="${k}" ${k===v.kind?'selected':''}>${l}</option>`).join('')}</select></label>
+        <label><span class="label">Category (bills)</span><select id="rc">${catOpts}</select></label></div>
+      <input id="rn" value="${esc(v.name)}" placeholder="e.g. Maybank salary or Phone plan">
+      <div class="two"><input id="ra" inputmode="decimal" value="${v.amount||''}" placeholder="Amount RM"><input id="rd" inputmode="numeric" value="${v.day}" placeholder="Day of month (1–31)"></div>
       <label><span class="label">Account</span><select id="rac">${accOpts}</select></label>
-      <label class="check"><input type="checkbox" id="rauto"> Auto-post on its day</label>
-      <button class="btn primary" data-act="addrec">Add recurring item</button>
+      <label class="check"><input type="checkbox" id="rauto" ${v.auto?'checked':''}> Auto-post on its day</label>
+      <div class="two"><button class="btn primary" data-act="saverec">${e?'Save changes':'Add recurring item'}</button>${e?'<button class="btn" data-act="cancelrec">Cancel</button>':''}</div>
     </div></section>
-  <section class="card"><p class="label">Monthly budget limits</p><p class="muted">Discretionary spending per category. Change a limit and it saves.</p>
-    ${OUT_CATS.map(c=>`<div class="row"><span>${c}</span><input class="narrow" inputmode="decimal" value="${S.budgets[c]||''}" placeholder="0" data-budget="${c}"></div>`).join('')}</section>`;
+  <section class="card"><p class="label">Monthly budget limits</p>
+    <p class="muted">Rename a category, change its limit, or remove it. Renaming keeps past spending linked.</p>
+    ${budRows}
+    <div class="two" style="margin-top:14px"><input id="bn" placeholder="New category, e.g. Gifts"><input id="bl" inputmode="decimal" placeholder="Limit RM"></div>
+    <button class="btn primary" style="margin-top:10px" data-act="addbud">Add budget category</button></section>`;
 }
-
 function debtsView(){
   const rows=S.debts.map(d=>`<div class="row" style="display:block"><div class="row" style="padding:0;border:0"><div><strong>${esc(d.name)}</strong><p class="muted">${d.owed?'Owed to you':'You owe'} · ${rm(d.balance)} left${d.minPay>0?` · min ${rm(d.minPay)}/mo · day ${d.day}`:''}${!d.owed&&d.minPay>0?` · ~${Math.ceil(d.balance/d.minPay)} months to clear`:''}</p></div>${delBtn('debt:'+d.id,'deldebt')}</div>
     <div class="two" style="margin-top:10px"><input id="pa${d.id}" inputmode="decimal" placeholder="Amount RM"><button class="btn ${d.owed?'ok':'primary'}" data-act="paydebt" data-id="${d.id}">${d.owed?'Record received':'Record payment'}</button></div></div>`).join('');
