@@ -1,0 +1,203 @@
+{
+  "accs": [
+    {
+      "id": "maybank",
+      "name": "Maybank",
+      "kind": "bank",
+      "opening": 3.57,
+      "purpose": "INCOME"
+    },
+    {
+      "id": "tng-ewallet",
+      "name": "TNG eWallet",
+      "kind": "ewallet",
+      "opening": 2.14,
+      "purpose": "TRANSPORT"
+    },
+    {
+      "id": "ryt-bank",
+      "name": "RYT Bank",
+      "kind": "bank",
+      "opening": 32.37,
+      "purpose": "EXPENSES"
+    },
+    {
+      "id": "hlb-bank",
+      "name": "HLB bank",
+      "kind": "bank",
+      "opening": 23.9,
+      "purpose": "SALARY"
+    },
+    {
+      "id": "gx-bank",
+      "name": "GX Bank",
+      "kind": "bank",
+      "opening": 1,
+      "purpose": "DONATION"
+    },
+    {
+      "id": "muamalat",
+      "name": "Muamalat",
+      "kind": "bank",
+      "opening": 15.25,
+      "purpose": "CAR MAINTENANCE"
+    },
+    {
+      "id": "rhb-bank",
+      "name": "RHB Bank",
+      "kind": "bank",
+      "opening": 1.52,
+      "purpose": "SUBSCRIPTION"
+    },
+    {
+      "id": "asb",
+      "name": "ASB",
+      "kind": "invest",
+      "opening": 132.43,
+      "purpose": "EMERGENCY FUND"
+    },
+    {
+      "id": "kwsp",
+      "name": "KWSP",
+      "kind": "invest",
+      "opening": 1200.62,
+      "purpose": "RETIREMENT"
+    },
+    {
+      "id": "tabung-haji",
+      "name": "TABUNG HAJI",
+      "kind": "invest",
+      "opening": 0,
+      "purpose": "HAJI"
+    }
+  ],
+  "txs": [],
+  "recs": [
+    {
+      "id": "id1",
+      "name": "PHONE INTERNET & WIFI",
+      "kind": "out",
+      "amount": 210,
+      "day": 20,
+      "acc": "ryt-bank",
+      "cat": "INTERNET",
+      "auto": false,
+      "last": ""
+    },
+    {
+      "id": "id2",
+      "name": "CAR FINANCING",
+      "kind": "out",
+      "amount": 672,
+      "day": 10,
+      "acc": "muamalat",
+      "cat": "TRANSPORT",
+      "auto": false,
+      "last": ""
+    },
+    {
+      "id": "id3",
+      "name": "COWAY",
+      "kind": "out",
+      "amount": 49,
+      "day": 1,
+      "acc": "rhb-bank",
+      "cat": "SUBSCRIPTION",
+      "auto": false,
+      "last": ""
+    },
+    {
+      "id": "id4",
+      "name": "DUIT PARENTS",
+      "kind": "out",
+      "amount": 200,
+      "day": 10,
+      "acc": "gx-bank",
+      "cat": "DONATION",
+      "auto": false,
+      "last": ""
+    }
+  ],
+  "debts": [
+    {
+      "id": "id5",
+      "name": "ATOME CARD",
+      "owed": false,
+      "balance": 186.24,
+      "minPay": 119.29,
+      "day": 25,
+      "acc": "maybank",
+      "last": ""
+    },
+    {
+      "id": "id6",
+      "name": "SPAYLATER",
+      "owed": false,
+      "balance": 401.91999999999996,
+      "minPay": 67.91,
+      "day": 10,
+      "acc": "maybank",
+      "last": ""
+    },
+    {
+      "id": "id7",
+      "name": "GRAB PAYLATER",
+      "owed": false,
+      "balance": 24,
+      "minPay": 24,
+      "day": 7,
+      "acc": "maybank",
+      "last": ""
+    },
+    {
+      "id": "id8",
+      "name": "RAVI",
+      "owed": true,
+      "balance": 100,
+      "minPay": 0,
+      "day": 1,
+      "acc": "maybank",
+      "last": ""
+    }
+  ],
+  "goals": [
+    {
+      "id": "id9",
+      "name": "ASB 1",
+      "type": "Emergency",
+      "target": 18000,
+      "saved": 132.43,
+      "deadline": "",
+      "monthly": 0
+    },
+    {
+      "id": "id10",
+      "name": "ASB 2",
+      "type": "Housing",
+      "target": 6000,
+      "saved": 0,
+      "deadline": "2027-01-05",
+      "monthly": 0
+    },
+    {
+      "id": "id11",
+      "name": "MUAMALAT",
+      "type": "Car",
+      "target": 2000,
+      "saved": 0,
+      "deadline": "",
+      "monthly": 0
+    }
+  ],
+  "budgets": {
+    "Food": 600,
+    "PETROL": 200,
+    "INTERNET": 210,
+    "CAR": 672,
+    "COWAY": 49,
+    "RENTAL": 1500,
+    "DUIT PARENTS": 200,
+    "PAKAIAN & WELLNESS": 200
+  },
+  "updated": "2026-12-11T01:18:16.775Z"
+}
